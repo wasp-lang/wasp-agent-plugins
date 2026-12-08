@@ -22,6 +22,7 @@ Always fetch and verify your knowledge against the current Wasp documentation be
 
 - Wasp type-checks application code during compilation. Fix reported TypeScript errors before treating a build as successful.
 - Use `wasp show spec --json` to inspect the app. Use `wasp show build --json` to inspect the last build, including its version at `lastCompile.waspVersion`.
+- In Wasp 0.27+, use `wasp show status --json` to get the running app's URLs and `wasp dev` status.
 
 ### Database Schema and Migrations
 
