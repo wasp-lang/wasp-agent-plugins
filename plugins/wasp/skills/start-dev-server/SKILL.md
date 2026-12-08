@@ -72,7 +72,7 @@ wasp start
 
 ### Step 5: Verify Server is Running
 
-Read the client and server URLs from `wasp start` output and verify the client loads.
+In Wasp 0.27+, run `wasp show status --json` to get the running app's URLs and verify `wasp dev` is up to date (this works even when the user started `wasp dev` externally). On older versions, read the client and server URLs from `wasp start` output and verify the client loads.
 
 In Wasp 0.26+, verify the server returns HTTP 200 at `/up`. Occupied ports are replaced automatically. Use `--client-port` and `--server-port` to choose ports, or `--client-url` and `--server-url` for externally accessible URLs. URL overrides do not choose listening ports. Development ports and URLs are managed by Wasp, so remove `PORT`, `WASP_SERVER_URL`, and `WASP_WEB_CLIENT_URL` from `.env.server`, `REACT_APP_API_URL` from `.env.client`, and `server.port`/`server.strictPort` from Vite config. Keep deployment environment variables unchanged.
 
