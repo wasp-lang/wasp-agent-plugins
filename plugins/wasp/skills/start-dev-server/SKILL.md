@@ -16,6 +16,8 @@ description: Start the Wasp dev server and set up full debugging visibility. Thi
 
 ### Step 1: Prepare the Checkout
 
+Run `wasp version` to check the Wasp version, because some commands below depend on it. Wasp 0.27+ requires Node.js 26.15.1 or newer.
+
 If `node_modules` is missing, install the project dependencies:
 
 ```bash
@@ -37,16 +39,15 @@ Check the `schema.prisma` file in the project root for the `datasource` block to
 
 #### PostgreSQL
 
-Start the managed database container as a background task:
+**Docker needs to be installed and running** for the managed Postgres database container to work.
+
+**Wasp 0.27+:** Skip to [Step 3](#step-3-run-database-migrations). `wasp dev` and the `wasp db` commands start the managed database when the app needs it, and stop it when they finish. To keep the database running on its own, run `wasp db start` as a background task.
+
+**Wasp 0.26 and older:** Start the managed database container as a background task in the current session, and wait 5-15 seconds for it to be ready:
 
 ```bash
 wasp start db
 ```
-
-**Docker needs to be installed and running** for the managed Postgres database container (`wasp start db`) to work.
-
-Run this as a background task in the current session.
-Wait 5-15 seconds for the database to be ready.
 
 ### Step 3: Run Database Migrations
 
@@ -67,16 +68,17 @@ wasp db seed <name>
 Start the Wasp development server as a background task:
 
 ```bash
-wasp start
+wasp dev # Wasp 0.27+
+wasp start # Wasp 0.26 and older
 ```
 
 ### Step 5: Verify Server is Running
 
-Read the client and server URLs from `wasp start` output and verify the client loads.
+Read the client and server URLs from the dev server's output and verify the client loads.
 
 In Wasp 0.26+, verify the server returns HTTP 200 at `/up`. Occupied ports are replaced automatically. Use `--client-port` and `--server-port` to choose ports, or `--client-url` and `--server-url` for externally accessible URLs. URL overrides do not choose listening ports. Development ports and URLs are managed by Wasp, so remove `PORT`, `WASP_SERVER_URL`, and `WASP_WEB_CLIENT_URL` from `.env.server`, `REACT_APP_API_URL` from `.env.client`, and `server.port`/`server.strictPort` from Vite config. Keep deployment environment variables unchanged.
 
-In Wasp 0.26+, managed databases also select a free port. Wasp discovers it automatically. Use `wasp start db --db-port <port>` when a fixed database port is needed.
+In Wasp 0.26+, managed databases also select a free port. Wasp discovers it automatically. When a fixed database port is needed, use `wasp dev --db-port <port>` in Wasp 0.27+, or `wasp start db --db-port <port>` in Wasp 0.26.
 
 **If started as background task in current session:** Listen to the output for development and debugging information.
 **If started externally:** Instruct the user to check the output of the external terminal and share its output with you.
