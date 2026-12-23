@@ -23,6 +23,17 @@ Always fetch and verify your knowledge against the current Wasp documentation be
 - Wasp type-checks application code during compilation. Fix reported TypeScript errors before treating a build as successful.
 - Use `wasp show spec --json` to inspect the app. Use `wasp show build --json` to inspect the last build, including its version at `lastCompile.waspVersion`.
 
+### Commands That Changed in Wasp 0.27
+
+| Wasp 0.27+                                                            | Wasp 0.26 and older                          |
+| --------------------------------------------------------------------- | -------------------------------------------- |
+| `wasp dev`                                                            | `wasp start`                                 |
+| `wasp dev` starts the PostgreSQL dev database, or run `wasp db start` | `wasp start db`                              |
+| Run Vitest directly, with `waspTestConfig` in the Vite config         | `wasp test`                                  |
+| Install the CLI with `npm i -g @wasp/cli`                             | Install it with `npm i -g @wasp.sh/wasp-cli` |
+
+Wasp 0.27+ requires Node.js 26.15.1 or newer. It also removed Automatic CRUD (`crud`), so use regular queries and actions instead.
+
 ### Database Schema and Migrations
 
 Always run database migrations with the `--name` flag:
@@ -44,9 +55,9 @@ How you configure a Wasp app depends on the Wasp version. Detect the format befo
 - **`main.wasp`** → **Wasp DSL** (Wasp `< 0.24`): a custom config language (`app Name { ... }`).
 - **`main.wasp.ts`** → TypeScript config, but in one of two flavors:
   - **TS Config** (Wasp `< 0.24`): imports `wasp-config`, uses `new App(...)` plus method calls like `app.page(...)`.
-  - **Wasp Spec** (Wasp `>= 0.24`): imports `@wasp.sh/spec`, uses a single `app({ ..., spec: [...] })` call.
+  - **Wasp Spec** (Wasp `>= 0.24`): imports `@wasp/spec` (`@wasp.sh/spec` before 0.27), uses a single `app({ ..., spec: [...] })` call.
 
-  The filename alone can't tell TS Config from Wasp Spec. Disambiguate by the import (`wasp-config` vs `@wasp.sh/spec`) or by running `wasp version`.
+  The filename alone can't tell TS Config from Wasp Spec. Disambiguate by the import (`wasp-config` vs `@wasp/spec` or `@wasp.sh/spec`) or by running `wasp version`.
 
 Always read the config docs for the **detected** format before editing (see [Documentation](#documentation)): the Wasp DSL and TS Config live under the **legacy** guides, the Wasp Spec under the **Wasp Spec** general docs.
 
@@ -118,6 +129,7 @@ See the **Advanced Features** section in the Wasp docs for more details.
 - ✅ `import type { GetTasks } from 'wasp/server/operations'`
 - ✅ `import { getTasks, createTask, useQuery } from 'wasp/client/operations'`
 - ✅ `import { SubscriptionStatus } from '@prisma/client'` (for Prisma enums)
+- ✅ `import { HttpError } from 'wasp/errors'` (`'wasp/server'` before 0.27)
 - ✅ Local code: relative paths `import { X } from './X'`
 
 **In the config file**, the import syntax depends on the [config format](#config-file-format):
@@ -132,9 +144,9 @@ See the **Advanced Features** section in the Wasp docs for more details.
 - ✅ `fn: { import: "getTasks", from: "@src/tasks/operations" }`
 - ✅ `component: { importDefault: "MainPage", from: "@src/MainPage" }`
 
-**Wasp Spec (`main.wasp.ts` with `@wasp.sh/spec`, `0.24+`)** — package imports are normal; your own code is imported with a **relative** path plus a `with { type: "ref" }` suffix:
+**Wasp Spec (`main.wasp.ts` with `@wasp/spec`, `0.24+`)** — package imports are normal; your own code is imported with a **relative** path plus a `with { type: "ref" }` suffix:
 
-- ✅ `import { app, page, route } from "@wasp.sh/spec";`
+- ✅ `import { app, page, route } from "@wasp/spec";` (`"@wasp.sh/spec"` before 0.27)
 - ✅ `import App from "./src/App" with { type: "ref" };`
 - ✅ `import { getTasks } from "./src/tasks/operations" with { type: "ref" };`
 
@@ -153,7 +165,7 @@ Always ground your knowledge against the [Wasp documentation](#documentation).
 If you don't have full debugging visibility as described in the [Start a Wasp Development Session with Full Debugging Visibility](#start-a-wasp-development-session-with-full-debugging-visibility) section, do the following:
 
 1. Insist that the user run the `start-dev-server` skill as described in the [Start a Wasp Development Session with Full Debugging Visibility](#start-a-wasp-development-session-with-full-debugging-visibility) section.
-2. If the user refuses, ask them to share the output of the `wasp start` command and the browser console logs.
+2. If the user refuses, ask them to share the output of the `wasp dev` command (`wasp start` before 0.27) and the browser console logs.
 
 ### Common Mistakes
 
@@ -163,5 +175,5 @@ If you don't have full debugging visibility as described in the [Start a Wasp De
 | Schema changes not applying                                  | Run `wasp db migrate-dev --name <descriptive-name>`                                                       |
 | Can't login after email signup with `Dummy` email provider   | Check the server logs for the verification link or set SKIP_EMAIL_VERIFICATION_IN_DEV=true in .env.server |
 | Types stale/IDE errors after changes                         | Restart TS server `Cmd+Shift+P`                                                                           |
-| Wasp not recognizing changes                                 | **WAIT PATIENTLY** as Wasp recompiles the project. Re-run `wasp start` if necessary.                      |
-| Persistent weirdness after waiting patiently and restarting. | Run `wasp clean` && `wasp start`                                                                          |
+| Wasp not recognizing changes                                 | **WAIT PATIENTLY** as Wasp recompiles the project. Re-run `wasp dev` if necessary.                        |
+| Persistent weirdness after waiting patiently and restarting. | Run `wasp clean` && `wasp dev`                                                                            |

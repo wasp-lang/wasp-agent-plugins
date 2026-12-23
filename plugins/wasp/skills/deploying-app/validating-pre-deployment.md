@@ -55,6 +55,13 @@ Custom deployments must set `PORT`. Custom Dockerfiles must also copy the genera
 
 When using Wasp deployment commands, verify Fly CLI is at least 0.4.82 or Railway CLI is at least 5.28.0, both locally and in CI. Fly database sizing flags are `--db-vm-size`, `--db-initial-cluster-size`, and `--db-volume-size`.
 
+#### Wasp 0.27+
+
+- If the app has an MCP server (`app.mcp`), the server needs `MCP_SECRET`, a random string of at least 32 characters. `wasp deploy <provider> launch` sets it for new deployments. If the app was already deployed when MCP was added, set it by hand before redeploying, because the server doesn't start without it.
+- Custom Dockerfiles, CI workflows, and platforms that pick their own Node.js version must use Node.js 26.15.1 or newer.
+- The Docker image contains only the files Wasp finds by following the server's imports. List packages that load other files at runtime in `app.server.traceDeps`.
+- The Docker image no longer includes `python3` and `openssl`. Install them in a custom Dockerfile if the server code runs them.
+
 ### Step 4: Database Migrations
 
 Check for pending migrations:
